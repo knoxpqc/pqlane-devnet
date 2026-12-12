@@ -1,0 +1,48 @@
+diff --git a/.env b/.env
+index caacc32..51892d4 100644
+--- a/.env
++++ b/.env
+@@ -1,4 +1,4 @@
+-BSC_CLUSTER_SIZE=3 # Vote attestation need 2/3 of the cluster to be valid, so the cluster size should be at least 3
++BSC_CLUSTER_SIZE=1
+ CHAIN_ID=714
+ KEYPASS="0123456789"
+ INIT_HOLDER="0x04d63aBCd2b9b1baa327f2Dda0f873F197ccd186"
+@@ -16,3 +16,4 @@ EnableSentryNode=false
+ EnableFullNode=false
+ RegisterNodeID=false
+ EnableEVNWhitelist=false
++PQ_FORK_DELAY=60
+diff --git a/bsc_cluster.sh b/bsc_cluster.sh
+index fb0b586..149f1e9 100755
+--- a/bsc_cluster.sh
++++ b/bsc_cluster.sh
+@@ -19,7 +19,7 @@ sleepAfterStart=10
+ # stop geth client
+ function exit_previous() {
+     ValIdx=$1
+-    ps -ef  | grep geth$ValIdx | grep config |awk '{print $2}' | xargs kill
++    ps -ef  | grep geth$ValIdx | grep config |awk '{print $2}' | xargs -r kill || true
+     sleep ${sleepBeforeStart}
+ }
+ 
+@@ -207,8 +207,8 @@ function start_node() {
+         --datadir ${datadir} \
+         --nodekey ${datadir}/geth/nodekey \
+         --rpc.allow-unprotected-txs --allow-insecure-unlock \
+-        --ws --ws.addr 0.0.0.0 --ws.port ${ws_port} \
+-        --http --http.addr 0.0.0.0 --http.port ${http_port} --http.corsdomain "*" \
++        --ws --ws.addr 127.0.0.1 --ws.port ${ws_port} \
++        --http --http.addr 127.0.0.1 --http.port ${http_port} --http.corsdomain "*" \
+         --metrics --metrics.addr localhost --metrics.port ${metrics_port} \
+         --pprof --pprof.addr localhost --pprof.port ${pprof_port} \
+         --gcmode ${gcmode} --syncmode full --monitor.maliciousvote \
+@@ -221,6 +221,8 @@ function start_node() {
+         --override.mendel ${PassedForkTime} \
+         --override.pasteur ${PassedForkTime} \
+         --override.jenner ${LastHardforkTime} \
++        --override.ptolemypq $((LastHardforkTime + PQ_FORK_DELAY)) \
++        --nodiscover --maxpeers 0 \
+         --override.immutabilitythreshold ${FullImmutabilityThreshold} \
+         --override.breatheblockinterval ${BreatheBlockInterval} \
+         --override.minforblobrequest ${MinBlocksForBlobRequests} \

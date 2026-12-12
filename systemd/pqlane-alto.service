@@ -1,0 +1,16 @@
+[Unit]
+Description=PQLane ERC-4337 bundler (Alto, safe mode off)
+After=pqlane-node.service
+Requires=pqlane-node.service
+
+[Service]
+WorkingDirectory=${PQLANE_DIR}/work/alto
+EnvironmentFile=${PQLANE_DIR}/secrets/alto.env
+Environment=ALTO_HOST=127.0.0.1
+Environment=PATH=${PQLANE_DIR}/work/node22/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c 'exec ${PQLANE_DIR}/work/alto/node_modules/.bin/alto --rpc-url http://127.0.0.1:8545 --port 3001 --entrypoints 0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108 --executor-private-keys $ALTO_EXECUTOR_PRIVATE_KEYS --utility-private-key $ALTO_UTILITY_PRIVATE_KEY --safe-mode false --supports-eip7623 true --max-gas-per-user-op 20000000 --max-gas-per-bundle 30000000 --min-executor-balance 100000000000000000000 --log-level info'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

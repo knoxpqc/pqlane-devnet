@@ -1,0 +1,15 @@
+[Unit]
+Description=PQLane gateway (public RPC, bundler proxy, paymaster, faucet, board)
+After=pqlane-node.service pqlane-alto.service
+Wants=pqlane-alto.service
+
+[Service]
+WorkingDirectory=${PQLANE_DIR}/lane/api
+EnvironmentFile=${PQLANE_DIR}/secrets/gateway.env
+Environment=NODE_NO_WARNINGS=1
+ExecStart=${PQLANE_DIR}/work/node22/bin/node server.mjs
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
