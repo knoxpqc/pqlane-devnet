@@ -25,13 +25,27 @@ How the single-validator PtolemyPQ chain behind PQLane is built and run.
 5. In `.local/node0/config.toml` set `WSHost = "127.0.0.1"`,
    `ListenAddr = "127.0.0.1:30311"`, `MaxPeers = 0`, `NoDiscovery = true`.
 6. Move the node under `systemd/pqlane-node.service` (copy the exact
-   command line node-deploy started it with; the fork times are fixed there).
+   command line node-deploy started it with; the fork times are fixed there),
+   then change `--gcmode full` to `--gcmode archive` and add
+   `--gpo.maxprice 2000000000`. See "Why archive mode" below.
 7. Run `lane/scripts/setup.mjs` with `GENESIS_HOLDER_KEY` set to node-deploy's
    published init-holder key. It sweeps the published genesis and validator
    funds into fresh keys, deploys EntryPoint v0.8 at its canonical address,
    PQAccountFactory and the PQLane paymaster, and funds the paymaster.
 8. Install Alto, apply `patches/alto-bind-host.sh`, start `pqlane-alto` and
    `pqlane-gateway`.
+
+## Why archive mode
+
+In full mode the node keeps recent state in memory and writes it to disk
+about once an hour. If the process is killed (the kernel's out-of-memory
+killer did this once on a shared host), it loses that state. The repair can
+rewind at most 2,048 blocks; past that it resets to genesis, which wipes the
+contracts and the validator registration, and the chain stalls at the next
+breathe block. Archive mode writes every block's state, so a kill loses at
+most the last block. The disk cost is small at devnet traffic. If a chain is
+lost anyway, rerun the reset steps above and `setup.mjs`; the contracts come
+back at the same addresses.
 
 ## Why the published keys are swept
 
