@@ -1,6 +1,7 @@
 # PQLane devnet
 
 How the single-validator PtolemyPQ chain behind PQLane is built and run.
+The running lane is at https://pqlane.xyz (status: https://pqlane.xyz/board).
 
 ## Pieces
 
