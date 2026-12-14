@@ -9,7 +9,7 @@ The running lane is at https://pqlane.xyz (status: https://pqlane.xyz/board).
 |---|---|---|
 | geth | `../bsc-ptolemypq` | PR #3917 @ 24f83b2 plus the override flag |
 | Chain bootstrap | bnb-chain/node-deploy + `patches/node-deploy.patch` | 1 validator, PQ fork 60 s after Jenner, RPC and P2P on 127.0.0.1 |
-| Bundler | Alto 1.0.0 + `patches/alto-bind-host.sh` | Safe mode off, EIP-7623 pricing on, binds 127.0.0.1 |
+| Bundler | Alto 0.0.21 (`npm install @pimlico/alto@0.0.21`) + `patches/alto-bind-host.sh` | Safe mode off, EIP-7623 pricing on, binds 127.0.0.1 |
 | Services | `systemd/*.service` | node, Alto, gateway; all restart on failure |
 
 ## Bring-up
