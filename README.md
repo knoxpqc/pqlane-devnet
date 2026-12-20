@@ -1,7 +1,7 @@
 # PQLane devnet
 
 How the single-validator PtolemyPQ chain behind PQLane is built and run.
-The running lane's address is on [@PQLaneHQ](https://x.com/PQLaneHQ); its status is at `/board` there.
+A running lane shows its status at `/board`.
 
 ## Pieces
 
